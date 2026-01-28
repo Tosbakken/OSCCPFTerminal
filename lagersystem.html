@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Lagersystem - Importterminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #111827;
+            --bg-card: #1a2332;
+            --bg-input: #243044;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-green: #10b981;
+            --accent-green-glow: rgba(16, 185, 129, 0.3);
+            --accent-coral: #f43f5e;
+            --accent-coral-glow: rgba(244, 63, 94, 0.3);
+            --accent-yellow: #fbbf24;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2d3a4f;
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border-color: var(--accent-blue);
+        }
+
+        .nav-btn.active {
+            background: var(--accent-blue);
+            color: white;
+            border-color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Elements */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .form-input, .form-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-blue-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            box-shadow: 0 0 20px var(--accent-green-glow);
+        }
+
+        .btn-danger {
+            background: var(--accent-coral);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e11d48;
+            box-shadow: 0 0 20px var(--accent-coral-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card);
+            border-color: var(--accent-blue);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-input);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        tr:hover td {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: relative;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1rem 1.25rem;
+            padding-left: 3rem;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.blue { color: var(--accent-blue); }
+        .stat-value.coral { color: var(--accent-coral); }
+        .stat-value.yellow { color: var(--accent-yellow); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Saldo Display */
+        .saldo-display {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-input));
+            border: 2px solid var(--accent-green);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 30px var(--accent-green-glow);
+        }
+
+        .saldo-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .saldo-value {
+            font-size: 3.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-green);
+        }
+
+        .saldo-unit {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-left: 0.5rem;
+        }
+
+        /* Location Tags */
+        .location-tag {
+            display: inline-block;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            min-width: 280px;
+        }
+
+        .toast.success { border-left: 4px solid var(--accent-green); }
+        .toast.error { border-left: 4px solid var(--accent-coral); }
+        .toast.info { border-left: 4px solid var(--accent-blue); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Location Grid */
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .location-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .location-item:hover {
+            border-color: var(--accent-blue);
+            background: var(--bg-card);
+        }
+
+        .location-type {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav {
+                justify-content: center;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .saldo-value {
+                font-size: 2.5rem;
+            }
+
+            .toast-container {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+            }
+
+            .toast {
+                min-width: auto;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Pieces info in location select */
+        .pieces-info {
+            background: var(--accent-green);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">📦</span>
+                <span>Lagersystem</span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-page="innlevering">📥 Innlevering</button>
+                <button class="nav-btn" data-page="utlevering">📤 Utlevering</button>
+                <button class="nav-btn" data-page="sok">🔍 Søk</button>
+                <button class="nav-btn" data-page="beholdning">📋 Beholdning</button>
+                <button class="nav-btn" data-page="lokasjoner">📍 Lokasjoner</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard -->
+        <section id="dashboard" class="page active">
+            <h1 class="section-title">📊 Dashboard</h1>
+            <p class="section-subtitle">Oversikt over lagerstatus</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value green" id="stat-total-pieces">0</div>
+                    <div class="stat-label">Total pieces på lager</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value blue" id="stat-unique-awb">0</div>
+                    <div class="stat-label">Unike AWB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value coral" id="stat-innleveringer">0</div>
+                    <div class="stat-label">Innleveringer i dag</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value yellow" id="stat-utleveringer">0</div>
+                    <div class="stat-label">Utleveringer i dag</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📋 Siste aktivitet</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tid</th>
+                                <th>Type</th>
+                                <th>AWB</th>
+                                <th>Pieces</th>
+                                <th>Lokasjon</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Innlevering -->
+        <section id="innlevering" class="page">
+            <h1 class="section-title">📥 Innlevering</h1>
+            <p class="section-subtitle">Registrer nye AWB som kommer inn</p>
+
+            <div class="card">
+                <h3 class="card-title">Ny innlevering</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">AWB-nummer *</label>
+                        <input type="text" class="form-input" id="inn-awb" placeholder="123-45678901">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Antall pieces *</label>
+                        <input type="number" class="form-input" id="inn-pieces" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Lokasjon *</label>
+                        <select class="form-select" id="inn-lokasjon">
+                            <option value="">Velg lokasjon...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mottatt av</label>
+                        <input type="text" class="form-input" id="inn-mottatt" placeholder="Navn">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label">Kommentar</label>
+                        <input type="text" class="form-input" id="inn-kommentar" placeholder="Valgfri kommentar...">
+                    </div>
+                </div>
+                <button class="btn btn-success" onclick="submitInnlevering()">
+                    📥 Registrer innlevering
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Siste innleveringer</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dato</th>
+                                <th>AWB</th>
+                                <th>Pieces</th>
+                                <th>Lokasjon</th>
+                                <th>Mottatt av</th>
+                            </tr>
+                        </thead>
+                        <tbody id="innlevering-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Utlevering -->
+        <section id="utlevering" class="page">
+            <h1 class="section-title">📤 Utlevering</h1>
+            <p class="section-subtitle">Registrer AWB som går ut</p>
+
+            <div class="card">
+                <h3 class="card-title">Ny utlevering</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">AWB-nummer *</label>
+                        <input type="text" class="form-input" id="ut-awb" placeholder="123-45678901" oninput="updateUtleveringLokasjoner()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fra lokasjon *</label>
+                        <select class="form-select" id="ut-lokasjon" onchange="updateUtleveringPieces()">
+                            <option value="">Skriv AWB først...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Antall pieces ut *</label>
+                        <input type="number" class="form-input" id="ut-pieces" placeholder="0">
+                        <div id="ut-available" class="pieces-info" style="display: none;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Utlevert av</label>
+                        <input type="text" class="form-input" id="ut-utlevert" placeholder="Navn">
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label class="form-label">Mottaker</label>
+                        <input type="text" class="form-input" id="ut-mottaker" placeholder="Kundenavn eller transportør">
+                    </div>
+                </div>
+                <button class="btn btn-danger" onclick="submitUtlevering()">
+                    📤 Registrer utlevering
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Siste utleveringer</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dato</th>
+                                <th>AWB</th>
+                                <th>Pieces</th>
+                                <th>Fra lokasjon</th>
+                                <th>Utlevert av</th>
+                            </tr>
+                        </thead>
+                        <tbody id="utlevering-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Søk -->
+        <section id="sok" class="page">
+            <h1 class="section-title">🔍 Søk etter AWB</h1>
+            <p class="section-subtitle">Finn all informasjon om en forsendelse</p>
+
+            <div class="card">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="search-awb" placeholder="Skriv AWB-nummer..." oninput="performSearch()">
+                </div>
+            </div>
+
+            <div id="search-results" style="display: none;">
+                <div class="saldo-display">
+                    <div class="saldo-label">TOTAL SALDO</div>
+                    <span class="saldo-value" id="search-saldo">0</span>
+                    <span class="saldo-unit">pieces</span>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📥 Innleveringer</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Dato</th>
+                                    <th>Pieces</th>
+                                    <th>Lokasjon</th>
+                                    <th>Mottatt av</th>
+                                    <th>Kommentar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="search-inn-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📤 Utleveringer</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Dato</th>
+                                    <th>Pieces</th>
+                                    <th>Fra lokasjon</th>
+                                    <th>Utlevert av</th>
+                                    <th>Mottaker</th>
+                                </tr>
+                            </thead>
+                            <tbody id="search-ut-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">📊 Saldo per lokasjon</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Lokasjon</th>
+                                    <th>Innlevert</th>
+                                    <th>Utlevert</th>
+                                    <th>Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="search-saldo-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="search-empty" class="card">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🔍</div>
+                    <p>Skriv inn et AWB-nummer for å søke</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Beholdning -->
+        <section id="beholdning" class="page">
+            <h1 class="section-title">📋 Beholdning</h1>
+            <p class="section-subtitle">Alle AWB på lager med saldo</p>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>AWB-nummer</th>
+                                <th>Lokasjon</th>
+                                <th>Innlevert</th>
+                                <th>Utlevert</th>
+                                <th>Saldo</th>
+                                <th>Siste dato</th>
+                            </tr>
+                        </thead>
+                        <tbody id="beholdning-table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lokasjoner -->
+        <section id="lokasjoner" class="page">
+            <h1 class="section-title">📍 Lokasjoner</h1>
+            <p class="section-subtitle">Administrer lagerlokasjoner</p>
+
+            <div class="card">
+                <h3 class="card-title">Legg til lokasjon</h3>
+                <div class="form-grid" style="max-width: 500px;">
+                    <div class="form-group">
+                        <label class="form-label">Lokasjonsnavn</label>
+                        <input type="text" class="form-input" id="new-location" placeholder="F.eks. A01, B02...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <input type="text" class="form-input" id="new-location-type" placeholder="F.eks. Reol, Gulv...">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addLocation()">
+                    ➕ Legg til lokasjon
+                </button>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Aktive lokasjoner</h3>
+                <div class="location-grid" id="location-grid">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // ========================================
+        // DATA STORAGE
+        // ========================================
+        let data = {
+            innleveringer: [],
+            utleveringer: [],
+            lokasjoner: []
+        };
+
+        // Load from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('lagersystem');
+            if (saved) {
+                data = JSON.parse(saved);
+            } else {
+                // Initialize with default locations
+                data.lokasjoner = generateDefaultLocations();
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('lagersystem', JSON.stringify(data));
+        }
+
+        function generateDefaultLocations() {
+            const locations = [];
+            // A00-A12
+            for (let i = 0; i <= 12; i++) {
+                locations.push({ name: `A${i.toString().padStart(2, '0')}`, type: 'A-reol' });
+            }
+            // M01-M24
+            for (let i = 1; i <= 24; i++) {
+                locations.push({ name: `M${i.toString().padStart(2, '0')}`, type: 'M-reol' });
+            }
+            // R01-R50
+            for (let i = 1; i <= 50; i++) {
+                locations.push({ name: `R${i.toString().padStart(2, '0')}`, type: 'R-reol' });
+            }
+            // Special locations
+            locations.push({ name: 'B', type: 'Stor lokasjon' });
+            locations.push({ name: 'HYLLE', type: 'Stor lokasjon' });
+            return locations;
+        }
+
+        // ========================================
+        // NAVIGATION
+        // ========================================
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.dataset.page;
+                
+                // Update nav buttons
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update pages
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(page).classList.add('active');
+                
+                // Refresh data for specific pages
+                if (page === 'dashboard') updateDashboard();
+                if (page === 'beholdning') updateBeholdning();
+                if (page === 'lokasjoner') updateLocationGrid();
+                if (page === 'innlevering') {
+                    updateLocationSelects();
+                    updateInnleveringTable();
+                }
+                if (page === 'utlevering') updateUtleveringTable();
+            });
+        });
+
+        // ========================================
+        // TOAST NOTIFICATIONS
+        // ========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ========================================
+        // INNLEVERING
+        // ========================================
+        function submitInnlevering() {
+            const awb = document.getElementById('inn-awb').value.trim();
+            const pieces = parseInt(document.getElementById('inn-pieces').value);
+            const lokasjon = document.getElementById('inn-lokasjon').value;
+            const mottatt = document.getElementById('inn-mottatt').value.trim();
+            const kommentar = document.getElementById('inn-kommentar').value.trim();
+
+            if (!awb || !pieces || !lokasjon) {
+                showToast('Fyll ut AWB, pieces og lokasjon', 'error');
+                return;
+            }
+
+            data.innleveringer.push({
+                dato: new Date().toISOString(),
+                awb,
+                pieces,
+                lokasjon,
+                mottatt,
+                kommentar
+            });
+
+            saveData();
+            showToast(`Innlevering registrert: ${pieces} pieces til ${lokasjon}`, 'success');
+
+            // Clear form
+            document.getElementById('inn-awb').value = '';
+            document.getElementById('inn-pieces').value = '';
+            document.getElementById('inn-lokasjon').value = '';
+            document.getElementById('inn-mottatt').value = '';
+            document.getElementById('inn-kommentar').value = '';
+
+            updateInnleveringTable();
+        }
+
+        function updateInnleveringTable() {
+            const tbody = document.getElementById('innlevering-table');
+            const recent = [...data.innleveringer].reverse().slice(0, 10);
+            
+            tbody.innerHTML = recent.map(i => `
+                <tr>
+                    <td>${formatDate(i.dato)}</td>
+                    <td><code>${i.awb}</code></td>
+                    <td>${i.pieces}</td>
+                    <td><span class="location-tag">${i.lokasjon}</span></td>
+                    <td>${i.mottatt || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========================================
+        // UTLEVERING
+        // ========================================
+        function updateUtleveringLokasjoner() {
+            const awb = document.getElementById('ut-awb').value.trim();
+            const select = document.getElementById('ut-lokasjon');
+            const piecesInput = document.getElementById('ut-pieces');
+            const availableDiv = document.getElementById('ut-available');
+
+            if (!awb) {
+                select.innerHTML = '<option value="">Skriv AWB først...</option>';
+                availableDiv.style.display = 'none';
+                return;
+            }
+
+            const beholdning = calculateBeholdning();
+            const awbLocations = beholdning.filter(b => b.awb === awb && b.saldo > 0);
+
+            if (awbLocations.length === 0) {
+                select.innerHTML = '<option value="">AWB ikke funnet på lager</option>';
+                availableDiv.style.display = 'none';
+                return;
+            }
+
+            select.innerHTML = '<option value="">Velg lokasjon...</option>' +
+                awbLocations.map(b => `<option value="${b.lokasjon}" data-saldo="${b.saldo}">${b.lokasjon} (${b.saldo} stk)</option>`).join('');
+        }
+
+        function updateUtleveringPieces() {
+            const select = document.getElementById('ut-lokasjon');
+            const piecesInput = document.getElementById('ut-pieces');
+            const availableDiv = document.getElementById('ut-available');
+            const selected = select.options[select.selectedIndex];
+
+            if (selected && selected.dataset.saldo) {
+                const saldo = parseInt(selected.dataset.saldo);
+                piecesInput.value = saldo;
+                availableDiv.textContent = `Tilgjengelig: ${saldo} stk`;
+                availableDiv.style.display = 'inline-block';
+            } else {
+                availableDiv.style.display = 'none';
+            }
+        }
+
+        function submitUtlevering() {
+            const awb = document.getElementById('ut-awb').value.trim();
+            const lokasjon = document.getElementById('ut-lokasjon').value;
+            const pieces = parseInt(document.getElementById('ut-pieces').value);
+            const utlevert = document.getElementById('ut-utlevert').value.trim();
+            const mottaker = document.getElementById('ut-mottaker').value.trim();
+
+            if (!awb || !lokasjon || !pieces) {
+                showToast('Fyll ut AWB, lokasjon og pieces', 'error');
+                return;
+            }
+
+            // Check if enough stock
+            const beholdning = calculateBeholdning();
+            const location = beholdning.find(b => b.awb === awb && b.lokasjon === lokasjon);
+            
+            if (!location || location.saldo < pieces) {
+                showToast('Ikke nok på lager!', 'error');
+                return;
+            }
+
+            data.utleveringer.push({
+                dato: new Date().toISOString(),
+                awb,
+                pieces,
+                lokasjon,
+                utlevert,
+                mottaker
+            });
+
+            saveData();
+            showToast(`Utlevering registrert: ${pieces} pieces fra ${lokasjon}`, 'success');
+
+            // Clear form
+            document.getElementById('ut-awb').value = '';
+            document.getElementById('ut-lokasjon').innerHTML = '<option value="">Skriv AWB først...</option>';
+            document.getElementById('ut-pieces').value = '';
+            document.getElementById('ut-utlevert').value = '';
+            document.getElementById('ut-mottaker').value = '';
+            document.getElementById('ut-available').style.display = 'none';
+
+            updateUtleveringTable();
+        }
+
+        function updateUtleveringTable() {
+            const tbody = document.getElementById('utlevering-table');
+            const recent = [...data.utleveringer].reverse().slice(0, 10);
+            
+            tbody.innerHTML = recent.map(u => `
+                <tr>
+                    <td>${formatDate(u.dato)}</td>
+                    <td><code>${u.awb}</code></td>
+                    <td>${u.pieces}</td>
+                    <td><span class="location-tag">${u.lokasjon}</span></td>
+                    <td>${u.utlevert || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========================================
+        // BEHOLDNING CALCULATION
+        // ========================================
+        function calculateBeholdning() {
+            const beholdning = {};
+
+            data.innleveringer.forEach(i => {
+                const key = `${i.awb}|${i.lokasjon}`;
+                if (!beholdning[key]) {
+                    beholdning[key] = {
+                        awb: i.awb,
+                        lokasjon: i.lokasjon,
+                        innlevert: 0,
+                        utlevert: 0,
+                        sisteDato: i.dato
+                    };
+                }
+                beholdning[key].innlevert += i.pieces;
+                if (i.dato > beholdning[key].sisteDato) {
+                    beholdning[key].sisteDato = i.dato;
+                }
+            });
+
+            data.utleveringer.forEach(u => {
+                const key = `${u.awb}|${u.lokasjon}`;
+                if (beholdning[key]) {
+                    beholdning[key].utlevert += u.pieces;
+                    if (u.dato > beholdning[key].sisteDato) {
+                        beholdning[key].sisteDato = u.dato;
+                    }
+                }
+            });
+
+            return Object.values(beholdning)
+                .map(b => ({ ...b, saldo: b.innlevert - b.utlevert }))
+                .filter(b => b.saldo > 0)
+                .sort((a, b) => b.sisteDato.localeCompare(a.sisteDato));
+        }
+
+        function updateBeholdning() {
+            const tbody = document.getElementById('beholdning-table');
+            const beholdning = calculateBeholdning();
+
+            if (beholdning.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-state-icon">📦</div>
+                            <p>Ingen varer på lager</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = beholdning.map(b => `
+                <tr>
+                    <td><code>${b.awb}</code></td>
+                    <td><span class="location-tag">${b.lokasjon}</span></td>
+                    <td>${b.innlevert}</td>
+                    <td>${b.utlevert}</td>
+                    <td><strong style="color: var(--accent-green)">${b.saldo}</strong></td>
+                    <td>${formatDate(b.sisteDato)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========================================
+        // SEARCH
+        // ========================================
+        function performSearch() {
+            const awb = document.getElementById('search-awb').value.trim();
+            const resultsDiv = document.getElementById('search-results');
+            const emptyDiv = document.getElementById('search-empty');
+
+            if (!awb) {
+                resultsDiv.style.display = 'none';
+                emptyDiv.style.display = 'block';
+                return;
+            }
+
+            const innleveringer = data.innleveringer.filter(i => i.awb === awb);
+            const utleveringer = data.utleveringer.filter(u => u.awb === awb);
+
+            if (innleveringer.length === 0 && utleveringer.length === 0) {
+                resultsDiv.style.display = 'none';
+                emptyDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <p>Ingen resultater for "${awb}"</p>
+                    </div>
+                `;
+                emptyDiv.style.display = 'block';
+                return;
+            }
+
+            resultsDiv.style.display = 'block';
+            emptyDiv.style.display = 'none';
+
+            // Calculate totals
+            const totalInn = innleveringer.reduce((sum, i) => sum + i.pieces, 0);
+            const totalUt = utleveringer.reduce((sum, u) => sum + u.pieces, 0);
+            const saldo = totalInn - totalUt;
+
+            document.getElementById('search-saldo').textContent = saldo;
+
+            // Innleveringer table
+            document.getElementById('search-inn-table').innerHTML = innleveringer.map(i => `
+                <tr>
+                    <td>${formatDate(i.dato)}</td>
+                    <td>${i.pieces}</td>
+                    <td><span class="location-tag">${i.lokasjon}</span></td>
+                    <td>${i.mottatt || '-'}</td>
+                    <td>${i.kommentar || '-'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="5">Ingen innleveringer</td></tr>';
+
+            // Utleveringer table
+            document.getElementById('search-ut-table').innerHTML = utleveringer.map(u => `
+                <tr>
+                    <td>${formatDate(u.dato)}</td>
+                    <td>${u.pieces}</td>
+                    <td><span class="location-tag">${u.lokasjon}</span></td>
+                    <td>${u.utlevert || '-'}</td>
+                    <td>${u.mottaker || '-'}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="5">Ingen utleveringer</td></tr>';
+
+            // Saldo per lokasjon
+            const beholdning = calculateBeholdning().filter(b => b.awb === awb);
+            document.getElementById('search-saldo-table').innerHTML = beholdning.map(b => `
+                <tr>
+                    <td><span class="location-tag">${b.lokasjon}</span></td>
+                    <td>${b.innlevert}</td>
+                    <td>${b.utlevert}</td>
+                    <td><strong style="color: var(--accent-green)">${b.saldo}</strong></td>
+                </tr>
+            `).join('') || '<tr><td colspan="4">Alt utlevert</td></tr>';
+        }
+
+        // ========================================
+        // LOCATIONS
+        // ========================================
+        function updateLocationSelects() {
+            const selects = ['inn-lokasjon'];
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    const currentValue = select.value;
+                    select.innerHTML = '<option value="">Velg lokasjon...</option>' +
+                        data.lokasjoner.map(l => `<option value="${l.name}">${l.name}</option>`).join('');
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        function updateLocationGrid() {
+            const grid = document.getElementById('location-grid');
+            grid.innerHTML = data.lokasjoner.map(l => `
+                <div class="location-item">
+                    <div>${l.name}</div>
+                    <div class="location-type">${l.type}</div>
+                </div>
+            `).join('');
+        }
+
+        function addLocation() {
+            const name = document.getElementById('new-location').value.trim().toUpperCase();
+            const type = document.getElementById('new-location-type').value.trim() || 'Annet';
+
+            if (!name) {
+                showToast('Skriv inn lokasjonsnavn', 'error');
+                return;
+            }
+
+            if (data.lokasjoner.find(l => l.name === name)) {
+                showToast('Lokasjonen finnes allerede', 'error');
+                return;
+            }
+
+            data.lokasjoner.push({ name, type });
+            data.lokasjoner.sort((a, b) => a.name.localeCompare(b.name));
+            saveData();
+
+            document.getElementById('new-location').value = '';
+            document.getElementById('new-location-type').value = '';
+
+            updateLocationGrid();
+            updateLocationSelects();
+            showToast(`Lokasjon ${name} lagt til`, 'success');
+        }
+
+        // ========================================
+        // DASHBOARD
+        // ========================================
+        function updateDashboard() {
+            const beholdning = calculateBeholdning();
+            const today = new Date().toDateString();
+
+            // Stats
+            const totalPieces = beholdning.reduce((sum, b) => sum + b.saldo, 0);
+            const uniqueAwb = [...new Set(beholdning.map(b => b.awb))].length;
+            const innToday = data.innleveringer.filter(i => new Date(i.dato).toDateString() === today).length;
+            const utToday = data.utleveringer.filter(u => new Date(u.dato).toDateString() === today).length;
+
+            document.getElementById('stat-total-pieces').textContent = totalPieces;
+            document.getElementById('stat-unique-awb').textContent = uniqueAwb;
+            document.getElementById('stat-innleveringer').textContent = innToday;
+            document.getElementById('stat-utleveringer').textContent = utToday;
+
+            // Activity table
+            const allActivity = [
+                ...data.innleveringer.map(i => ({ ...i, type: 'inn' })),
+                ...data.utleveringer.map(u => ({ ...u, type: 'ut' }))
+            ].sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 10);
+
+            document.getElementById('activity-table').innerHTML = allActivity.map(a => `
+                <tr>
+                    <td>${formatTime(a.dato)}</td>
+                    <td>${a.type === 'inn' ? '📥 Inn' : '📤 Ut'}</td>
+                    <td><code>${a.awb}</code></td>
+                    <td>${a.pieces}</td>
+                    <td><span class="location-tag">${a.lokasjon}</span></td>
+                </tr>
+            `).join('') || '<tr><td colspan="5" class="empty-state">Ingen aktivitet ennå</td></tr>';
+        }
+
+        // ========================================
+        // HELPERS
+        // ========================================
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('no-NO', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function formatTime(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('no-NO', { 
+                day: '2-digit', 
+                month: '2-digit',
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        }
+
+        // ========================================
+        // INIT
+        // ========================================
+        loadData();
+        updateDashboard();
+        updateLocationSelects();
+        updateLocationGrid();
+        updateInnleveringTable();
+        updateUtleveringTable();
+    </script>
+</body>
+</html>
