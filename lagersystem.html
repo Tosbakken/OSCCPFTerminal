@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📦 Lagersystem - Importterminal</title>
+    <title>📦 OSCC - PF Terminal</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -560,7 +560,7 @@
         <div class="header-content">
             <div class="logo">
                 <span class="logo-icon">📦</span>
-                <span>Lagersystem</span>
+                <span>OSCC PF Terminal</span>
             </div>
             <nav class="nav">
                 <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
@@ -749,6 +749,24 @@
                     <span class="saldo-value" id="search-saldo">0</span>
                     <span class="saldo-unit">pieces</span>
                 </div>
+                <div class="card">
+                    <h3 class="card-title">📊 Saldo per lokasjon</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Lokasjon</th>
+                                    <th>Innlevert</th>
+                                    <th>Utlevert</th>
+                                    <th>Saldo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="search-saldo-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
                 <div class="card">
                     <h3 class="card-title">📥 Innleveringer</h3>
@@ -788,24 +806,6 @@
                     </div>
                 </div>
 
-                <div class="card">
-                    <h3 class="card-title">📊 Saldo per lokasjon</h3>
-                    <div class="table-container">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Lokasjon</th>
-                                    <th>Innlevert</th>
-                                    <th>Utlevert</th>
-                                    <th>Saldo</th>
-                                </tr>
-                            </thead>
-                            <tbody id="search-saldo-table">
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
 
             <div id="search-empty" class="card">
                 <div class="empty-state">
