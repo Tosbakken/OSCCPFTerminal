@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lagersystem - Importterminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #111827;
+            --bg-card: #1a2234;
+            --bg-input: #232d42;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-green: #10b981;
+            --accent-green-dim: rgba(16, 185, 129, 0.15);
+            --accent-red: #ef4444;
+            --accent-red-dim: rgba(239, 68, 68, 0.15);
+            --accent-yellow: #f59e0b;
+            --accent-yellow-dim: rgba(245, 158, 11, 0.15);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: #2d3a4f;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .nav {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 70px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-blue), #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select {
+            padding: 0.875rem 1rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-blue-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.25rem;
+            background: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-value.green { color: var(--accent-green); }
+        .stat-value.blue { color: var(--accent-blue); }
+        .stat-value.yellow { color: var(--accent-yellow); }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .awb-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            color: var(--accent-blue);
+        }
+
+        .location-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .saldo-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--accent-green-dim);
+            color: var(--accent-green);
+            border-radius: 20px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .saldo-badge.zero {
+            background: var(--accent-red-dim);
+            color: var(--accent-red);
+        }
+
+        .search-result {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .result-awb {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+        }
+
+        .result-saldo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            background: var(--accent-green-dim);
+            border-radius: 12px;
+        }
+
+        .result-saldo-label {
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .result-saldo-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .result-section {
+            margin-top: 1.5rem;
+        }
+
+        .result-section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-section-title.inn { color: var(--accent-blue); }
+        .result-section-title.ut { color: var(--accent-red); }
+
+        .location-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: var(--bg-input);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .location-item button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .location-item button:hover {
+            color: var(--accent-red);
+            background: var(--accent-red-dim);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--accent-green);
+            background: linear-gradient(135deg, var(--bg-card), rgba(16, 185, 129, 0.1));
+        }
+
+        .toast.error {
+            border-color: var(--accent-red);
+            background: linear-gradient(135deg, var(--bg-card), rgba(239, 68, 68, 0.1));
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                padding: 0 1rem;
+            }
+
+            .nav-content {
+                flex-direction: column;
+                height: auto;
+                padding: 1rem 0;
+                gap: 1rem;
+            }
+
+            .nav-tabs {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+
+            .nav-tab {
+                white-space: nowrap;
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .main {
+                padding: 1rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="logo">
+                <div class="logo-icon">📦</div>
+                <span>Lagersystem</span>
+            </div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-page="beholdning">📊 Beholdning</button>
+                <button class="nav-tab" data-page="innlevering">📥 Innlevering</button>
+                <button class="nav-tab" data-page="utlevering">📤 Utlevering</button>
+                <button class="nav-tab" data-page="sok">🔍 Søk</button>
+                <button class="nav-tab" data-page="lokasjoner">📍 Lokasjoner</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main">
+        <!-- BEHOLDNING -->
+        <div id="beholdning" class="page active">
+            <div class="page-header">
+                <h1 class="page-title">📊 Beholdning</h1>
+                <p class="page-subtitle">Oversikt over alle AWB på lager</p>
+            </div>
+
+            <div class="stats-grid" id="stats"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">🗃️ Alle AWB med saldo</h2>
+                    <button class="btn btn-ghost btn-sm" onclick="exportData()">📁 Eksporter</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>AWB-nummer</th>
+                                <th>Lokasjon</th>
+                                <th>Innlevert</th>
+                                <th>Utlevert</th>
+                                <th>Saldo</th>
+                                <th>Siste aktivitet</th>
+                            </tr>
+                        </thead>
+                        <tbody id="beholdning-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- INNLEVERING -->
+        <div id="innlevering" class="page">
+            <div class="page-header">
+                <h1 class="page-title">📥 Innlevering</h1>
+                <p class="page-subtitle">Registrer nye AWB som kommer inn</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">➕ Ny innlevering</h2>
+                </div>
+                <form id="innlevering-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">AWB-nummer *</label>
+                            <input type="text" class="form-input" id="inn-awb" placeholder="123-45678901" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Antall pieces *</label>
+                            <input type="number" class="form-input" id="inn-pieces" placeholder="0" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Lokasjon *</label>
+                            <select class="form-select" id="inn-lokasjon" required>
+                                <option value="">Velg lokasjon...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Mottatt av</label>
+                            <input type="text" class="form-input" id="inn-mottatt" placeholder="Navn">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label class="form-label">Kommentar</label>
+                            <input type="text" class="form-input" id="inn-kommentar" placeholder="Valgfri kommentar...">
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-success">📥 Registrer innlevering</button>
+                        <button type="reset" class="btn btn-ghost">Tøm skjema</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 Siste innleveringer</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dato</th>
+                                <th>AWB-nummer</th>
+                                <th>Pieces</th>
+                                <th>Lokasjon</th>
+                                <th>Mottatt av</th>
+                                <th>Kommentar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="innlevering-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- UTLEVERING -->
+        <div id="utlevering" class="page">
+            <div class="page-header">
+                <h1 class="page-title">📤 Utlevering</h1>
+                <p class="page-subtitle">Registrer AWB som går ut</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">➖ Ny utlevering</h2>
+                </div>
+                <form id="utlevering-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">AWB-nummer *</label>
+                            <input type="text" class="form-input" id="ut-awb" placeholder="123-45678901" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Antall pieces ut *</label>
+                            <input type="number" class="form-input" id="ut-pieces" placeholder="0" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fra lokasjon *</label>
+                            <select class="form-select" id="ut-lokasjon" required>
+                                <option value="">Skriv AWB først...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Utlevert av</label>
+                            <input type="text" class="form-input" id="ut-utlevert" placeholder="Navn">
+                        </div>
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label class="form-label">Mottaker</label>
+                            <input type="text" class="form-input" id="ut-mottaker" placeholder="Mottaker / transportør...">
+                        </div>
+                    </div>
+                    <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-danger">📤 Registrer utlevering</button>
+                        <button type="reset" class="btn btn-ghost">Tøm skjema</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 Siste utleveringer</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dato</th>
+                                <th>AWB-nummer</th>
+                                <th>Pieces ut</th>
+                                <th>Fra lokasjon</th>
+                                <th>Utlevert av</th>
+                                <th>Mottaker</th>
+                            </tr>
+                        </thead>
+                        <tbody id="utlevering-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SØK -->
+        <div id="sok" class="page">
+            <div class="page-header">
+                <h1 class="page-title">🔍 Søk etter AWB</h1>
+                <p class="page-subtitle">Finn all informasjon om en forsendelse</p>
+            </div>
+
+            <div class="card">
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-input" placeholder="Skriv inn AWB-nummer...">
+                    <button class="btn btn-primary" onclick="performSearch()">🔍 Søk</button>
+                </div>
+            </div>
+
+            <div id="search-results"></div>
+        </div>
+
+        <!-- LOKASJONER -->
+        <div id="lokasjoner" class="page">
+            <div class="page-header">
+                <h1 class="page-title">📍 Lokasjoner</h1>
+                <p class="page-subtitle">Administrer lagerlokasjoner</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">➕ Legg til lokasjon</h2>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <input type="text" class="form-input" id="ny-lokasjon" placeholder="F.eks. A13, M25, NYTT...">
+                    <button class="btn btn-primary" onclick="addLocation()">Legg til</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📋 Alle lokasjoner</h2>
+                    <span id="location-count" style="color: var(--text-muted);"></span>
+                </div>
+                <div class="location-list" id="location-list"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // DATA STORAGE
+        const STORAGE_KEYS = {
+            innleveringer: 'lagersystem_innleveringer',
+            utleveringer: 'lagersystem_utleveringer',
+            lokasjoner: 'lagersystem_lokasjoner'
+        };
+
+        function getData(key) {
+            const data = localStorage.getItem(STORAGE_KEYS[key]);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function setData(key, data) {
+            localStorage.setItem(STORAGE_KEYS[key], JSON.stringify(data));
+        }
+
+        function initLocations() {
+            let locations = getData('lokasjoner');
+            if (locations.length === 0) {
+                locations = [];
+                for (let i = 0; i <= 12; i++) locations.push('A' + String(i).padStart(2, '0'));
+                for (let i = 1; i <= 24; i++) locations.push('M' + String(i).padStart(2, '0'));
+                for (let i = 1; i <= 50; i++) locations.push('R' + String(i).padStart(2, '0'));
+                locations.push('B', 'HYLLE');
+                setData('lokasjoner', locations);
+            }
+            return locations;
+        }
+
+        // NAVIGATION
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.page).classList.add('active');
+            });
+        });
+
+        // TOAST
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = (type === 'success' ? '✅ ' : '❌ ') + message;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // BEHOLDNING
+        function calculateBeholdning() {
+            const innleveringer = getData('innleveringer');
+            const utleveringer = getData('utleveringer');
+            const beholdning = {};
+
+            innleveringer.forEach(inn => {
+                const key = inn.awb + '|' + inn.lokasjon;
+                if (!beholdning[key]) {
+                    beholdning[key] = {
+                        awb: inn.awb,
+                        lokasjon: inn.lokasjon,
+                        innlevert: 0,
+                        utlevert: 0,
+                        sisteDato: inn.dato
+                    };
+                }
+                beholdning[key].innlevert += inn.pieces;
+                if (inn.dato > beholdning[key].sisteDato) {
+                    beholdning[key].sisteDato = inn.dato;
+                }
+            });
+
+            utleveringer.forEach(ut => {
+                const key = ut.awb + '|' + ut.lokasjon;
+                if (beholdning[key]) {
+                    beholdning[key].utlevert += ut.pieces;
+                    if (ut.dato > beholdning[key].sisteDato) {
+                        beholdning[key].sisteDato = ut.dato;
+                    }
+                }
+            });
+
+            return Object.values(beholdning).filter(b => (b.innlevert - b.utlevert) > 0);
+        }
+
+        function renderBeholdning() {
+            const beholdning = calculateBeholdning();
+            const tbody = document.getElementById('beholdning-table');
+            
+            if (beholdning.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📭</div>Ingen AWB på lager</td></tr>';
+            } else {
+                tbody.innerHTML = beholdning.map(b => {
+                    const saldo = b.innlevert - b.utlevert;
+                    return `
+                        <tr>
+                            <td class="awb-cell">${b.awb}</td>
+                            <td><span class="location-badge">${b.lokasjon}</span></td>
+                            <td>${b.innlevert}</td>
+                            <td>${b.utlevert}</td>
+                            <td><span class="saldo-badge">${saldo}</span></td>
+                            <td>${formatDate(b.sisteDato)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const totalAwb = [...new Set(beholdning.map(b => b.awb))].length;
+            const totalPieces = beholdning.reduce((sum, b) => sum + (b.innlevert - b.utlevert), 0);
+            const totalLokasjoner = [...new Set(beholdning.map(b => b.lokasjon))].length;
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value blue">${totalAwb}</div>
+                    <div class="stat-label">Unike AWB</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value green">${totalPieces}</div>
+                    <div class="stat-label">Total pieces</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value yellow">${totalLokasjoner}</div>
+                    <div class="stat-label">Aktive lokasjoner</div>
+                </div>
+            `;
+        }
+
+        // INNLEVERING
+        document.getElementById('innlevering-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const innlevering = {
+                dato: new Date().toISOString(),
+                awb: document.getElementById('inn-awb').value.trim(),
+                pieces: parseInt(document.getElementById('inn-pieces').value),
+                lokasjon: document.getElementById('inn-lokasjon').value,
+                mottattAv: document.getElementById('inn-mottatt').value.trim(),
+                kommentar: document.getElementById('inn-kommentar').value.trim()
+            };
+
+            const innleveringer = getData('innleveringer');
+            innleveringer.unshift(innlevering);
+            setData('innleveringer', innleveringer);
+
+            e.target.reset();
+            renderInnleveringer();
+            renderBeholdning();
+            showToast(`Innlevering registrert: ${innlevering.pieces} stk til ${innlevering.lokasjon}`);
+        });
+
+        function renderInnleveringer() {
+            const innleveringer = getData('innleveringer').slice(0, 20);
+            const tbody = document.getElementById('innlevering-table');
+
+            if (innleveringer.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Ingen innleveringer ennå</td></tr>';
+            } else {
+                tbody.innerHTML = innleveringer.map(inn => `
+                    <tr>
+                        <td>${formatDate(inn.dato)}</td>
+                        <td class="awb-cell">${inn.awb}</td>
+                        <td>${inn.pieces}</td>
+                        <td><span class="location-badge">${inn.lokasjon}</span></td>
+                        <td>${inn.mottattAv || '-'}</td>
+                        <td>${inn.kommentar || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // UTLEVERING
+        document.getElementById('ut-awb').addEventListener('input', (e) => {
+            const awb = e.target.value.trim();
+            const select = document.getElementById('ut-lokasjon');
+            const piecesInput = document.getElementById('ut-pieces');
+            
+            select.innerHTML = '<option value="">Velg lokasjon...</option>';
+            piecesInput.value = '';
+
+            if (awb) {
+                const beholdning = calculateBeholdning().filter(b => b.awb === awb);
+                if (beholdning.length > 0) {
+                    beholdning.forEach(b => {
+                        const saldo = b.innlevert - b.utlevert;
+                        const option = document.createElement('option');
+                        option.value = b.lokasjon;
+                        option.textContent = `${b.lokasjon} (${saldo} stk)`;
+                        option.dataset.saldo = saldo;
+                        select.appendChild(option);
+                    });
+                } else {
+                    select.innerHTML = '<option value="">AWB ikke funnet i beholdning</option>';
+                }
+            }
+        });
+
+        document.getElementById('ut-lokasjon').addEventListener('change', (e) => {
+            const selected = e.target.selectedOptions[0];
+            if (selected && selected.dataset.saldo) {
+                document.getElementById('ut-pieces').value = selected.dataset.saldo;
+            }
+        });
+
+        document.getElementById('utlevering-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const lokasjonSelect = document.getElementById('ut-lokasjon');
+            const lokasjon = lokasjonSelect.value;
+
+            const utlevering = {
+                dato: new Date().toISOString(),
+                awb: document.getElementById('ut-awb').value.trim(),
+                pieces: parseInt(document.getElementById('ut-pieces').value),
+                lokasjon: lokasjon,
+                utlevertAv: document.getElementById('ut-utlevert').value.trim(),
+                mottaker: document.getElementById('ut-mottaker').value.trim()
+            };
+
+            const utleveringer = getData('utleveringer');
+            utleveringer.unshift(utlevering);
+            setData('utleveringer', utleveringer);
+
+            e.target.reset();
+            lokasjonSelect.innerHTML = '<option value="">Skriv AWB først...</option>';
+            renderUtleveringer();
+            renderBeholdning();
+            showToast(`Utlevering registrert: ${utlevering.pieces} stk fra ${utlevering.lokasjon}`);
+        });
+
+        function renderUtleveringer() {
+            const utleveringer = getData('utleveringer').slice(0, 20);
+            const tbody = document.getElementById('utlevering-table');
+
+            if (utleveringer.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Ingen utleveringer ennå</td></tr>';
+            } else {
+                tbody.innerHTML = utleveringer.map(ut => `
+                    <tr>
+                        <td>${formatDate(ut.dato)}</td>
+                        <td class="awb-cell">${ut.awb}</td>
+                        <td>${ut.pieces}</td>
+                        <td><span class="location-badge">${ut.lokasjon}</span></td>
+                        <td>${ut.utlevertAv || '-'}</td>
+                        <td>${ut.mottaker || '-'}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // SEARCH
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        function performSearch() {
+            const awb = document.getElementById('search-input').value.trim();
+            const resultsDiv = document.getElementById('search-results');
+
+            if (!awb) {
+                resultsDiv.innerHTML = '';
+                return;
+            }
+
+            const innleveringer = getData('innleveringer').filter(i => i.awb === awb);
+            const utleveringer = getData('utleveringer').filter(u => u.awb === awb);
+            
+            const totalInn = innleveringer.reduce((sum, i) => sum + i.pieces, 0);
+            const totalUt = utleveringer.reduce((sum, u) => sum + u.pieces, 0);
+            const saldo = totalInn - totalUt;
+
+            if (innleveringer.length === 0 && utleveringer.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="search-result">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <p>Ingen treff på "${awb}"</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsDiv.innerHTML = `
+                <div class="search-result">
+                    <div class="result-header">
+                        <div class="result-awb">${awb}</div>
+                        <div class="result-saldo">
+                            <span class="result-saldo-label">Total saldo:</span>
+                            <span class="result-saldo-value">${saldo} stk</span>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3 class="result-section-title inn">📥 Innleveringer (${innleveringer.length})</h3>
+                        ${innleveringer.length > 0 ? `
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Dato</th>
+                                            <th>Pieces</th>
+                                            <th>Lokasjon</th>
+                                            <th>Mottatt av</th>
+                                            <th>Kommentar</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${innleveringer.map(i => `
+                                            <tr>
+                                                <td>${formatDate(i.dato)}</td>
+                                                <td>${i.pieces}</td>
+                                                <td><span class="location-badge">${i.lokasjon}</span></td>
+                                                <td>${i.mottattAv || '-'}</td>
+                                                <td>${i.kommentar || '-'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p style="color: var(--text-muted);">Ingen innleveringer</p>'}
+                    </div>
+
+                    <div class="result-section">
+                        <h3 class="result-section-title ut">📤 Utleveringer (${utleveringer.length})</h3>
+                        ${utleveringer.length > 0 ? `
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Dato</th>
+                                            <th>Pieces ut</th>
+                                            <th>Fra lokasjon</th>
+                                            <th>Utlevert av</th>
+                                            <th>Mottaker</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${utleveringer.map(u => `
+                                            <tr>
+                                                <td>${formatDate(u.dato)}</td>
+                                                <td>${u.pieces}</td>
+                                                <td><span class="location-badge">${u.lokasjon}</span></td>
+                                                <td>${u.utlevertAv || '-'}</td>
+                                                <td>${u.mottaker || '-'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : '<p style="color: var(--text-muted);">Ingen utleveringer</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // LOCATIONS
+        function renderLocations() {
+            const locations = getData('lokasjoner');
+            const list = document.getElementById('location-list');
+            document.getElementById('location-count').textContent = `${locations.length} lokasjoner`;
+
+            list.innerHTML = locations.map(loc => `
+                <div class="location-item">
+                    <span>${loc}</span>
+                    <button onclick="removeLocation('${loc}')" title="Fjern">✕</button>
+                </div>
+            `).join('');
+
+            const innSelect = document.getElementById('inn-lokasjon');
+            innSelect.innerHTML = '<option value="">Velg lokasjon...</option>' + 
+                locations.map(l => `<option value="${l}">${l}</option>`).join('');
+        }
+
+        function addLocation() {
+            const input = document.getElementById('ny-lokasjon');
+            const loc = input.value.trim().toUpperCase();
+            
+            if (!loc) return;
+
+            const locations = getData('lokasjoner');
+            if (locations.includes(loc)) {
+                showToast('Lokasjon finnes allerede', 'error');
+                return;
+            }
+
+            locations.push(loc);
+            locations.sort();
+            setData('lokasjoner', locations);
+            input.value = '';
+            renderLocations();
+            showToast(`Lokasjon "${loc}" lagt til`);
+        }
+
+        function removeLocation(loc) {
+            if (!confirm(`Fjerne lokasjon "${loc}"?`)) return;
+            
+            const locations = getData('lokasjoner').filter(l => l !== loc);
+            setData('lokasjoner', locations);
+            renderLocations();
+            showToast(`Lokasjon "${loc}" fjernet`);
+        }
+
+        // EXPORT
+        function exportData() {
+            const beholdning = calculateBeholdning();
+            let csv = 'AWB-nummer;Lokasjon;Innlevert;Utlevert;Saldo;Siste aktivitet\n';
+            beholdning.forEach(b => {
+                csv += `${b.awb};${b.lokasjon};${b.innlevert};${b.utlevert};${b.innlevert - b.utlevert};${formatDate(b.sisteDato)}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `beholdning_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            showToast('Beholdning eksportert til CSV');
+        }
+
+        // UTILS
+        function formatDate(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleDateString('no-NO', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // INIT
+        initLocations();
+        renderBeholdning();
+        renderInnleveringer();
+        renderUtleveringer();
+        renderLocations();
+    </script>
+</body>
+</html>
